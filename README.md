@@ -63,7 +63,7 @@ Middle click, the back/forward side buttons and the four screen corners can each
 | `Ctrl` `Alt` `Enter` / `C` | Fill the screen / centre it |
 | `Ctrl` `Alt` `Shift` `S` | Save the layout into the next free slot (in the overview over empty canvas: `Ctrl` `S`) |
 | `Ctrl` `Alt` `Shift` `1`–`9` | Bring back layout 1 to 9 (in the overview over empty canvas: `1`–`9`) |
-| `Ctrl` `Alt` `PageDown` / `PageUp` | Next / previous tab; `Ctrl` `Alt` `1`–`9` picks tab N |
+| `Ctrl` `Alt` `PageDown` / `PageUp` | Next / previous tab; `Ctrl` `Alt` `1`–`8` picks tab N, `9` the last tab |
 | `Ctrl` `Alt` `,` | Settings |
 | `Ctrl` `Alt` `/` | How to use: every gesture and key, acted out |
 | `Ctrl` `Alt` `P` | Picture in Picture: the window in front shrinks into a live tile in a corner |
@@ -121,7 +121,7 @@ An engine thread reads raw touchpad input and owns the canvas. A GPUI thread dra
 ## Limits
 
 - Every display shows its part of the one canvas, but the minimap stays on the primary display and the Desktop's files start out there. Tab strips are sized for the primary display's scale.
-- Minimized windows aren't on the canvas.
+- Minimized and hidden windows show as dashed "Minimized" placeholders at their old spot; click one to restore it.
 - Elevated (admin) windows only move if Apeiron also runs as admin.
 
 ## License
