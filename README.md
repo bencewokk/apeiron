@@ -77,7 +77,7 @@ Middle click, the back/forward side buttons and the four screen corners can each
 - **Smart camera.** Flicks stop on the next window, landing frames the window you land on, pinches snap to fit a window or group, and zoomed-out pans settle on groups. Each one can be turned off in Settings.
 - **Remembers your layout** between sessions. Or tidy everything into rows on every start (**Settings › Canvas › Tidy up on launch**).
 - **Search, labels and tidy** for when the canvas gets crowded.
-- **Your desktop on the canvas.** The files on your desktop lie on the canvas where the screen first was, and pan and zoom with everything else. Double-click opens, drag moves, `F2` or a slow second click renames, `Delete` sends to the Recycle Bin, right-click gives the usual Explorer menu, and dragging a file onto an app hands it over. **Show Desktop** (pick it for a gesture, mouse button or corner) flies there and, again, back. Turn it off in **Settings › General › Desktop**.
+- **Your desktop on the canvas.** The files on your desktop lie on the canvas where the screen first was, and pan and zoom with everything else. Double-click opens, drag moves, `F2` or a slow second click renames, `Delete` sends to the Recycle Bin, right-click gives the usual Explorer menu, and dragging a file onto an app hands it over. **Show Desktop** (pick it for a gesture, mouse button or corner) flies there and, again, back. In the overview the Desktop box moves by its title bar (snapping to windows like they do; Alt moves it freely), resizes by its edges and corners, and shows on the minimap. Clicking its empty floor or its title bar flies there, and zooming in on it snaps to it like a window. Turn it off in **Settings › General › Desktop**.
 - **Takeover mode** (off by default, **Settings › General › Desktop**): the taskbar auto-hides, `Win` `Tab` opens the overview, `Win` `D` is Show Desktop, and Windows' own three- and four-finger touchpad gestures are switched to Nothing so Apeiron gets them. The original settings are kept in `%APPDATA%\Apeiron\takeover.json` and put back when Apeiron quits, is paused, or crashes (the watchdog, the next start or `apeiron rescue` does it).
 - **Picture in Picture.** Any window (right-click it in the overview, or `Ctrl` `Alt` `P`) flies into a corner as a small live tile that stays above everything. Drag it to another corner, push it past a side edge to tuck it away, scroll on it to resize, click it to fly back.
 - **Tray icon, settings and autostart.**
@@ -121,7 +121,7 @@ An engine thread reads raw touchpad input and owns the canvas. A GPUI thread dra
 ## Limits
 
 - Every display shows its part of the one canvas, but the minimap stays on the primary display and the Desktop's files start out there. Tab strips are sized for the primary display's scale.
-- Minimized and hidden windows show as dashed "Minimized" placeholders at their old spot; click one to restore it.
+- Minimized and hidden windows have no live thumbnail, so the overview doesn't draw them. Two settings (both off by default, **Settings › Smart camera**) keep them visible: **Minimize sends windows to the back** (the button, the taskbar and `Win` `D` send a window behind the others instead of minimizing it) and **Bring minimized windows back in the overview** (opening the overview restores whatever is minimized, behind the others).
 - Elevated (admin) windows only move if Apeiron also runs as admin.
 
 ## License

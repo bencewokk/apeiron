@@ -520,6 +520,12 @@ impl Canvas {
             r.until = Some(Instant::now() + RESIZE_TAIL);
             self.follow_resize();
         }
+        // A click on the desktop box's empty floor goes to it, as a click on
+        // a window does (the box that began as a selection box, unmoved).
+        if d.marquee.is_some() && d.moved < 4.0 && !d.additive && self.overview && self.desk_body_at(d.last) {
+            self.desk_fly();
+            return;
+        }
         if d.marquee.is_some() || d.resize != 0 {
             return;
         }
@@ -668,7 +674,10 @@ impl Canvas {
     }
 
     fn set_hover(&mut self, p: (f64, f64)) {
-        let edge = self.edge_at(p).map_or(0, |(_, e)| e);
+        let edge = match self.edge_at(p) {
+            Some((_, e)) => e,
+            None => self.desk_edge_at(p),
+        };
         if edge != self.hover_edge {
             self.hover_edge = edge;
             self.dirty = true;

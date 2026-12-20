@@ -1183,6 +1183,22 @@ impl SettingsView {
                     cx,
                 ),
                 self.toggle(
+                    "minimize_to_back",
+                    "Minimize sends windows to the back",
+                    "Minimizing (the button, the taskbar, Win+D) sends a window behind the others instead, so it stays a live thumbnail in the overview.",
+                    s.minimize_to_back,
+                    |s| &mut s.minimize_to_back,
+                    cx,
+                ),
+                self.toggle(
+                    "overview_restores_minimized",
+                    "Bring minimized windows back in the overview",
+                    "Opening the overview restores windows you minimized, behind the others, so each shows as a live thumbnail.",
+                    s.overview_restores_minimized,
+                    |s| &mut s.overview_restores_minimized,
+                    cx,
+                ),
+                self.toggle(
                     "live_windows",
                     "Use windows right in the overview",
                     "Click, scroll and type in a window without zooming in. Drag its title bar to move it, or hold Alt.",

@@ -303,15 +303,56 @@ pub fn maximize_at(h: HWND, r: &RECT, normal: Option<(i32, i32)>) -> bool {
 /// Restores a minimized window (queued to its thread). If it would come back
 /// somewhere the user can't reach, it's also queued a move onto the screen.
 pub fn restore(h: HWND) {
+    restore_as(h, SW_RESTORE, false);
+}
+
+/// Like `restore`, but the window comes back without taking focus or raising
+/// itself: it goes to the bottom of the stack. For bringing several back at
+/// once, which would otherwise leave the last one active and in front.
+pub fn restore_quietly(h: HWND) {
+    restore_as(h, SW_SHOWNOACTIVATE, true);
+}
+
+fn restore_as(h: HWND, cmd: SHOW_WINDOW_CMD, behind: bool) {
     unsafe {
         let mut wp = WINDOWPLACEMENT { length: std::mem::size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
         let stranded = GetWindowPlacement(h, &mut wp).is_ok()
             && !wp.flags.contains(WPF_RESTORETOMAXIMIZED)
             && !reachable(h, &workspace_to_screen(wp.rcNormalPosition));
-        let _ = ShowWindowAsync(h, SW_RESTORE);
+        let _ = ShowWindowAsync(h, cmd);
+        if behind {
+            let _ = SetWindowPos(
+                h,
+                Some(HWND_BOTTOM),
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS,
+            );
+        }
         if stranded {
             send_home(h, 0, false);
         }
+    }
+}
+
+/// A window was just minimized: puts it back on screen without activating
+/// it (focus stays with whatever Windows chose next), at the bottom of the
+/// stack, so "minimize" means "send behind". Both calls are queued to the
+/// window's own thread.
+pub fn send_behind(h: HWND) {
+    unsafe {
+        let _ = ShowWindowAsync(h, SW_SHOWNOACTIVATE);
+        let _ = SetWindowPos(
+            h,
+            Some(HWND_BOTTOM),
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS,
+        );
     }
 }
 

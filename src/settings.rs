@@ -50,6 +50,14 @@ pub struct Settings {
     /// In the overview, holding Space over a window shows it at 1:1 until
     /// Space is let go.
     pub peek: bool,
+    /// Minimizing a window (its button, the taskbar, Win+D) sends it to the
+    /// back instead, so nothing ends up minimized and every window stays a
+    /// live thumbnail in the overview. Off: Windows minimizes as usual.
+    pub minimize_to_back: bool,
+    /// Opening the overview (by hotkey or gesture) first brings every
+    /// minimized window back, without activating it, so the overview shows
+    /// each as a live thumbnail (a minimized window has none).
+    pub overview_restores_minimized: bool,
     /// In the overview, the mouse works the window under it as if it were
     /// full size: click, type, scroll, select. Its title bar still moves it
     /// on the canvas, and Alt hands the whole window back to the canvas.
@@ -259,6 +267,8 @@ impl Default for Settings {
             // in, typing searches) instead of to whatever is under the pointer.
             hover_focus: false,
             peek: false,
+            minimize_to_back: false,
+            overview_restores_minimized: false,
             // Off: in the overview a click steps into a window, which a live
             // window would take for itself.
             live_windows: false,
@@ -840,6 +850,19 @@ mod tests {
         migrate(&old, &new);
         assert!(!new.join("layout.json").exists());
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn minimized_window_options_are_off_for_new_and_old_settings() {
+        let d = Settings::default();
+        assert!(!d.minimize_to_back && !d.overview_restores_minimized);
+        // A settings.json from before these options has neither key.
+        let old = Settings::from_json(r#"{"canvas": true}"#);
+        assert!(!old.minimize_to_back && !old.overview_restores_minimized);
+        // And they survive a round trip when set.
+        let on = Settings { minimize_to_back: true, overview_restores_minimized: true, ..Settings::default() };
+        let back = Settings::from_json(&on.to_json());
+        assert!(back.minimize_to_back && back.overview_restores_minimized);
     }
 
     #[test]
