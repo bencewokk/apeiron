@@ -516,12 +516,13 @@ pub fn data_dir() -> PathBuf {
 const LEGACY_DIR: &str = "infinite-canvas";
 
 /// Carries settings, the saved layout and the parked-window record over
+/// (and the takeover record, so an old crash still restores the taskbar)
 /// from the old data folder, once: only when the new folder doesn't exist.
 fn migrate(old: &Path, new: &Path) {
     if new.exists() || !old.is_dir() || std::fs::create_dir_all(new).is_err() {
         return;
     }
-    for name in ["settings.json", "layout.json", "parked.txt"] {
+    for name in ["settings.json", "layout.json", "parked.txt", "takeover.json"] {
         let from = old.join(name);
         if from.is_file() {
             let _ = std::fs::copy(&from, new.join(name));
@@ -535,7 +536,15 @@ fn path() -> PathBuf {
 
 impl Settings {
     pub fn load() -> Settings {
-        std::fs::read_to_string(path()).map(|s| Settings::from_json(&s)).unwrap_or_default()
+        let p = path();
+        let Ok(text) = std::fs::read_to_string(&p) else { return Settings::default() };
+        // An unreadable file falls back to the defaults, and the next save
+        // would overwrite it: keep a copy beside it first.
+        if serde_json::from_str::<Settings>(&text).is_err() {
+            let _ = std::fs::copy(&p, p.with_extension("json.bad"));
+            log!("settings.json was unreadable: kept a copy as settings.json.bad");
+        }
+        Settings::from_json(&text)
     }
 
     pub fn save(&self) {

@@ -73,7 +73,7 @@ pub(super) struct DeskState {
 }
 
 impl Canvas {
-    fn desk_on(&self) -> bool {
+    pub(super) fn desk_on(&self) -> bool {
         let cfg = self.cfg();
         cfg.desktop_on_canvas && cfg.canvas && !self.paused && !self.quitting
     }
@@ -84,7 +84,16 @@ impl Canvas {
         if let Some(r) = self.layout.region(desk::REGION) {
             return r;
         }
-        let r = [0.0, 0.0, self.sw, self.sh];
+        let mut r = [0.0, 0.0, self.sw, self.sh];
+        // Windows already sit where the screen was, so the files would be
+        // drawn over them: put the desktop clear of everything instead.
+        let overlaps = |a: [f64; 4], b: [f64; 4]| a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+        let mut taken: Vec<[f64; 4]> =
+            self.wins.iter().chain(&self.away).chain(&self.tabbed).map(|w| [w.x, w.y, w.w, w.h]).collect();
+        taken.extend(self.layout.regions());
+        if taken.iter().any(|&t| overlaps(r, t)) {
+            r = super::ipc::free_spot(&taken, [self.cam_x, self.cam_y, self.sw, self.sh], self.sw, self.sh);
+        }
         self.layout.set_region(desk::REGION, r);
         r
     }

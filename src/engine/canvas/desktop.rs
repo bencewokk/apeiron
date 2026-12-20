@@ -558,8 +558,14 @@ impl Canvas {
     /// minimized window's spot, with room for labels as tidying leaves.
     fn slot_for(&self, i: usize) -> (f64, f64) {
         let me = self.wins[i].id();
-        let rects: Vec<(f64, f64, f64, f64)> =
+        let mut rects: Vec<(f64, f64, f64, f64)> =
             self.wins.iter().filter(|w| w.id() != me).chain(&self.away).map(|w| (w.x, w.y, w.w, w.h)).collect();
+        // The desktop's files lie on the canvas too: a new window keeps off them.
+        if self.desk_on() {
+            if let Some([x, y, w, h]) = self.layout.region(crate::desk::REGION) {
+                rects.push((x, y, w, h));
+            }
+        }
         let cfg = self.cfg();
         // Labels are drawn at a fixed screen size: room for one at the zoom
         // that frames the whole layout.

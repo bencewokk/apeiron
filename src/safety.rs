@@ -71,6 +71,11 @@ pub fn install() {
         log!("panic: {info}");
         wins::rescue_all();
         crate::takeover::restore_all();
+        // Without its engine thread the app can't do anything (commands are
+        // dropped) yet would keep the tray icon and the instance lock: quit.
+        if std::thread::current().name() == Some("engine") {
+            std::process::exit(1);
+        }
     }));
 }
 
@@ -79,6 +84,13 @@ pub fn rescue_cli() {
     // The release build has no console of its own; borrow the parent's.
     unsafe {
         let _ = AttachConsole(ATTACH_PARENT_PROCESS);
+    }
+    // Rescue is the way out when Apeiron has hung, and a hung instance still
+    // holds the instance lock, so this must not refuse. A healthy one may
+    // fight the move, so say so and carry on anyway.
+    if instance_running() {
+        log!("rescue: Apeiron is running; moving windows anyway");
+        println!("Apeiron is still running, so it may move some windows back. Quit it first if they don't stay put.");
     }
     let n = wins::rescue_all();
     log!("rescue: moved {n} windows back on screen");
