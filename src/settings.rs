@@ -255,13 +255,17 @@ impl Default for Settings {
             four_right: GestureAction::PrevDesktop,
             four_tap: GestureAction::Nothing,
             three_tap: GestureAction::Nothing,
-            hover_focus: true,
-            peek: true,
+            // Off: keys in the overview go where you'd expect (Enter steps
+            // in, typing searches) instead of to whatever is under the pointer.
+            hover_focus: false,
+            peek: false,
             // Off: in the overview a click steps into a window, which a live
             // window would take for itself.
             live_windows: false,
             canvas: true,
-            tabs_by_title_bar: true,
+            // Off: dropping a window on another's title bar by accident
+            // shouldn't merge them into tabs.
+            tabs_by_title_bar: false,
             search_apps: true,
             type_to_search: true,
             win_key_search: true,

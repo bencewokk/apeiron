@@ -33,7 +33,7 @@
 | **Double-click a window** (zoomed out) | Bring it to the middle, then step in |
 | **Enter** (zoomed out, over a window) | Step into it |
 | **Drag a window** (zoomed out) | Move it on the canvas; edges snap to neighbours and settle on the dot grid (hold `Alt` to drag freely). Turn on **Settings › Smart camera › Windows push each other** to have it shove the others aside |
-| **Hover a window** (zoomed out) | Type into it without leaving the overview |
+| **Hover a window** (zoomed out) | Type into it without leaving the overview (off by default: **Settings › Smart camera › Type into the window under the pointer**) |
 | **Esc** (zoomed out) | Back to where you started |
 
 The older scheme (where two fingers can also pan over the empty desktop) is still there: **Settings › Touchpad › Style › Classic**.
