@@ -497,7 +497,7 @@ impl Canvas {
                 }
                 // One window dragged by itself onto another's title bar or
                 // label joins its tabs.
-                let drop = if group.len() == 1 { self.tab_drop_at(p, id) } else { None };
+                let drop = if group.len() == 1 && self.cfg().tabs_by_title_bar { self.tab_drop_at(p, id) } else { None };
                 if let Some(d) = self.drag.as_mut() {
                     (d.nudge, d.guides, d.tab_drop) = (nudge, guides, drop);
                 }
